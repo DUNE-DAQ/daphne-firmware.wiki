@@ -1,0 +1,93 @@
+# Read-only baseline
+
+Run this before either firmware mode. It does not configure the front end or
+send triggers.
+
+The examples assume:
+
+```bash
+KIT=/path/to/unpacked/kit
+ASSET=DAPHNE-NNN
+TARGET=192.0.2.10
+QA="$KIT/qa"
+```
+
+## 1. Network and services — READ ONLY
+
+```bash
+ping -c 3 "$TARGET"
+nc -zvw2 "$TARGET" 22
+nc -zvw2 "$TARGET" 40001
+```
+
+If the kit contains a prepared board bundle:
+
+```bash
+"$KIT/bin/daphne-verify" --bundle "$BUNDLE" --target-ip "$TARGET"
+"$KIT/bin/daphne-verify" --bundle "$BUNDLE" --ssh-target "root@$TARGET"
+```
+
+The SSH check verifies FPGA state, I2C buses, identity, and the `clockchip`,
+`firmware`, `endpoint`, `hermes`, and `daphne` services.
+
+From the serial console, the compact equivalent is:
+
+```bash
+cat /sys/class/fpga_manager/fpga0/state
+systemctl is-active clockchip firmware endpoint hermes daphne
+```
+
+Good result: FPGA state `operating` and all five services `active`.
+
+## 2. Read all exposed slow-control values — READ ONLY
+
+Create the client environment once if the kit does not already provide one:
+
+```bash
+python3 -m venv "$QA/.venv"
+"$QA/.venv/bin/python" -m pip install \
+  -r "$QA/requirements-minimal.txt"
+```
+
+Then read the board:
+
+```bash
+"$QA/bin/daphne-qaqc" readback \
+  --asset "$ASSET" \
+  --target "$TARGET" \
+  --port 40001 \
+  --channels 0-39 \
+  --python "$QA/.venv/bin/python"
+```
+
+This reads connectivity/test registers, monitors, trigger counters, all 40
+channel trims and offsets, all five AFE gain/bias settings, bias/current
+monitors, VBIAS control, and the exposed AFE registers. It creates a UTC
+evidence directory and does not change the board.
+
+## 3. Check Hermes without DUNE DAQ — READ ONLY
+
+If `qa/bin/hermes-ipbus-smoke` is present:
+
+```bash
+"$QA/bin/hermes-ipbus-smoke" --target "$TARGET" --json
+```
+
+Good result: exit code `0`, a 12-byte reply, and value `0xDEADBEEF`.
+
+This is a real UDP/IPbus read through port 50001, the Hermes Linux bridge,
+AXI, and the FPGA register. It does not compile or start DUNE DAQ, and it does
+not prove the data path.
+
+If the helper is absent, record `NOT RUN — client not present in kit`; do not
+replace this check with an unreviewed write command.
+
+## Stop conditions
+
+Stop before configuration if any of these are true:
+
+- reported identity does not match `ASSET`;
+- target address maps to a different MAC address;
+- FPGA state is not `operating`;
+- a required service failed;
+- readback times out or returns malformed data.
