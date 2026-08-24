@@ -24,6 +24,7 @@ one board so that a command cannot accidentally configure a second board.
 5. [Save results or recover](Results-and-Recovery)
 
 Firmware developers should also read [Build and source checks](Build-and-Source-Checks).
+Documentation changes follow the project [documentation style](Documentation-Style).
 
 ## Three command labels
 
