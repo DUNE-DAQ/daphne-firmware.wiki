@@ -41,12 +41,21 @@ Good result: FPGA state `operating` and all five services `active`.
 
 ## 2. Read all exposed slow-control values — READ ONLY
 
-Create the client environment once if the kit does not already provide one:
+The complete QA add-on has an offline wheelhouse. Set it up once on Cooper:
+
+```bash
+"$QA/bin/setup-python" --python /usr/bin/python3
+"$QA/bin/daphne-qaqc" doctor --python /usr/bin/python3
+QA_PYTHON=/usr/bin/python3
+```
+
+If you have only the smaller recovery kit, use its minimal requirements:
 
 ```bash
 python3 -m venv "$QA/.venv"
 "$QA/.venv/bin/python" -m pip install \
   -r "$QA/requirements-minimal.txt"
+QA_PYTHON="$QA/.venv/bin/python"
 ```
 
 Then read the board:
@@ -57,7 +66,7 @@ Then read the board:
   --target "$TARGET" \
   --port 40001 \
   --channels 0-39 \
-  --python "$QA/.venv/bin/python"
+  --python "$QA_PYTHON"
 ```
 
 This reads connectivity/test registers, monitors, trigger counters, all 40
@@ -67,7 +76,7 @@ evidence directory and does not change the board.
 
 ## 3. Check Hermes without DUNE DAQ — READ ONLY
 
-If `qa/bin/hermes-ipbus-smoke` is present:
+The complete QA add-on includes the standard-library client:
 
 ```bash
 "$QA/bin/hermes-ipbus-smoke" --target "$TARGET" --json
@@ -79,8 +88,9 @@ This is a real UDP/IPbus read through port 50001, the Hermes Linux bridge,
 AXI, and the FPGA register. It does not compile or start DUNE DAQ, and it does
 not prove the data path.
 
-If the helper is absent, record `NOT RUN — client not present in kit`; do not
-replace this check with an unreviewed write command.
+If the helper is absent from the smaller recovery kit, unpack the complete QA
+add-on. Until then, record `NOT RUN — client not present`; do not replace this
+check with an unreviewed write command.
 
 ## Stop conditions
 

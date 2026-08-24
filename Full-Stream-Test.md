@@ -55,20 +55,21 @@ Good result: FPGA `operating` and required services `active`.
 
 ## 3. Configure all 40 channels — WRITES BOARD
 
-Use the approved full-stream profile. It must explicitly list channels `0-39`
-in `full_stream_channels`.
+The complete QA add-on contains the CERN VST full-stream reference. It must be
+reviewed and approved for this stand; its presence is not automatic approval.
+It explicitly lists channels `0-39` in `full_stream_channels`.
 
 Render first:
 
 ```bash
-PROFILE=/path/to/approved-fullstream-profile.json
+PROFILE="$QA/source/cern-vst/pds-configs-vst/np02_daphne_fullstream.json"
 
 "$QA/bin/daphne-qaqc" configure \
   --asset "$ASSET" \
   --target "$TARGET" \
   --profile "$PROFILE" \
   --confirm-write "$ASSET" \
-  --python "$QA/.venv/bin/python" \
+  --python "$QA_PYTHON" \
   --dry-run
 ```
 

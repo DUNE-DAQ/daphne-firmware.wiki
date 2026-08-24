@@ -29,7 +29,7 @@ PROFILE="$QA/profiles/cern-vst-selftrigger-reference.json"
   --port 40001 \
   --profile "$PROFILE" \
   --confirm-write "$ASSET" \
-  --python "$QA/.venv/bin/python" \
+  --python "$QA_PYTHON" \
   --dry-run
 ```
 
@@ -48,7 +48,7 @@ Remove `--dry-run` only after the profile is approved for this board:
   --port 40001 \
   --profile "$PROFILE" \
   --confirm-write "$ASSET" \
-  --python "$QA/.venv/bin/python"
+  --python "$QA_PYTHON"
 ```
 
 Check the newest result:
@@ -78,7 +78,7 @@ Do this only when the board is not in a DAQ run:
   --samples 2048 \
   --trigger software \
   --confirm-trigger "$ASSET" \
-  --python "$QA/.venv/bin/python"
+  --python "$QA_PYTHON"
 ```
 
 The command prints per-channel mean, standard deviation, mean-removed AC RMS,
@@ -113,7 +113,7 @@ the capture using the fixture's approved external trigger/timing sequence:
   --samples 2048 \
   --trigger external \
   --confirm-trigger "$ASSET" \
-  --python "$QA/.venv/bin/python"
+  --python "$QA_PYTHON"
 ```
 
 This can wait until a real timing command arrives. A timeout is a failure of
