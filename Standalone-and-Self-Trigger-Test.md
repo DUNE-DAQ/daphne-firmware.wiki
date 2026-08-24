@@ -4,7 +4,7 @@ Standalone means the board uses its local clock. It does not claim timing
 endpoint synchronization. Run the [read-only baseline](Read-Only-Baseline)
 first.
 
-## 1. Check local timing — READ ONLY
+## Check local timing — READ ONLY
 
 ```bash
 ssh "root@$TARGET" 'sh -s -- standalone' \
@@ -18,7 +18,7 @@ Good result:
 - final line says `RESULT: PASS`;
 - checker explicitly says endpoint synchronization is not claimed.
 
-## 2. Render the configuration — READ ONLY
+## Render the configuration — READ ONLY
 
 ```bash
 PROFILE="$QA/profiles/cern-vst-selftrigger-reference.json"
@@ -37,7 +37,7 @@ Review the rendered JSON. Confirm the target IP, DAQ slot, all 40 channels,
 five AFEs, bias setting, self-trigger threshold, and that
 `full_stream_channels` is empty.
 
-## 3. Configure and read back — WRITES BOARD
+## Configure and read back — WRITES BOARD
 
 Remove `--dry-run` only after the profile is approved for this board:
 
@@ -64,7 +64,7 @@ python3 -m json.tool "$RUN/configuration-readback.json"
 Good result: summary `PASS`, readback `pass: true`, and an empty `mismatches`
 list.
 
-## 4. Capture waveforms and RMS — SENDS SOFTWARE TRIGGERS
+## Capture waveforms and RMS — SENDS SOFTWARE TRIGGERS
 
 Do this only when the board is not in a DAQ run:
 
@@ -99,7 +99,7 @@ od -An -tu2 -N128 "$RUN/waveforms/channel_0.dat"
 The PNG files are statistical/FFT summaries. The `.dat` files contain the
 actual waveform samples.
 
-## 5. Self-trigger with timing commands
+## Test self-trigger with timing commands
 
 First complete the [timing-interface test](Timing-Interface-Test). Then repeat
 the capture using the fixture's approved external trigger/timing sequence:

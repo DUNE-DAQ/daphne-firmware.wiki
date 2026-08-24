@@ -19,7 +19,7 @@ Record:
 Run the [read-only baseline](Read-Only-Baseline) with the known recovery image
 first. Save that evidence before changing firmware.
 
-## 1. Check the release — READ ONLY
+## Check the release — READ ONLY
 
 From the unpacked full-stream release directory:
 
@@ -38,7 +38,7 @@ cd firmware-245fee3
 Good result: both commands end in `RESULT: PASS`. Read every printed
 release-candidate limitation before continuing.
 
-## 2. Load the full-stream overlay — WRITES BOARD
+## Load the full-stream overlay — WRITES BOARD
 
 Use the deployment tool and exact overlay named in the release notes. Record
 the command and its log. Do not mix `.bin`, `.dtbo`, `.bit`, or `.xsa` files
@@ -53,7 +53,7 @@ systemctl is-active clockchip firmware endpoint hermes daphne
 
 Good result: FPGA `operating` and required services `active`.
 
-## 3. Configure all 40 channels — WRITES BOARD
+## Configure all 40 channels — WRITES BOARD
 
 The complete QA add-on contains the CERN VST full-stream reference. It must be
 reviewed and approved for this stand; its presence is not automatic approval.
@@ -76,7 +76,7 @@ PROFILE="$QA/source/cern-vst/pds-configs-vst/np02_daphne_fullstream.json"
 Review every field, then remove `--dry-run`. Good result: configuration
 summary `PASS`, readback `pass: true`, and no mismatches.
 
-## 4. Start the four-link receiver
+## Start the four-link receiver
 
 Use the command supplied with the prepared DUNE DAQ 5.x test release. The
 exact receiver command is intentionally not hard-coded until that release and
@@ -94,7 +94,7 @@ If there is no reviewed DAQ 5.x command/configuration, mark this stage
 `BLOCKED — receiver release not prepared`. Do not substitute an unknown
 production configuration.
 
-## 5. Stream and observe
+## Stream and observe
 
 With all four links active together:
 
@@ -105,7 +105,7 @@ With all four links active together:
 5. Confirm error/drop/overflow counters stay at accepted values.
 6. Verify output files can be opened and contain expected channels.
 
-## 6. Check timing while streaming
+## Check timing while streaming
 
 Complete the [timing-interface test](Timing-Interface-Test) before the run.
 During streaming, send the agreed timing commands and correlate command IDs
@@ -114,7 +114,7 @@ and timestamps with DAQ data and link counters.
 Any loss of endpoint readiness, invalid timestamp, stopped link, or unexplained
 counter jump fails this stage.
 
-## 7. Measure power
+## Measure power
 
 Use the same supply, voltage, cables, and meter for every point. Record volts,
 amps, watts, UTC time, and operating state:

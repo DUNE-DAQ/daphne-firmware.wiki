@@ -3,7 +3,7 @@
 This checks the endpoint that `endpoint.service` configures and reads. Test one
 board first in local-clock mode and then with the real timing source connected.
 
-## 1. Save the standalone baseline — READ ONLY
+## Save the standalone baseline — READ ONLY
 
 ```bash
 EVIDENCE="$QA/evidence/$ASSET"
@@ -23,7 +23,7 @@ echo "exit code: $RC"
 Good result: local source, both locks set, and exit code `0`. This does not
 require endpoint state `ST_READY`.
 
-## 2. Connect the real timing source
+## Connect the real timing source
 
 Do not switch sources during a DAQ run. Connect and enable the approved timing
 master. The installed board bundle must contain:
@@ -37,7 +37,7 @@ ENDPOINT_ADDR_HEX=<the assigned endpoint address>
 Install those values through the deployment/profile tool. Do not hand-edit
 the board identity file just to make the test pass.
 
-## 3. Apply the endpoint profile — WRITES TIMING CONTROL
+## Apply the endpoint profile — WRITES TIMING CONTROL
 
 Starting `endpoint.service` selects the endpoint clock and pulses the required
 resets. Run this only when it is safe:
@@ -49,7 +49,7 @@ ssh -o UserKnownHostsFile="$KH" "root@$TARGET" \
 
 If the printed values are wrong, stop before the restart.
 
-## 4. Sample endpoint behavior — READ ONLY
+## Sample endpoint behavior — READ ONLY
 
 ```bash
 OUT="$EVIDENCE/$(date -u +%Y%m%dT%H%M%SZ)-timing-connected.log"
@@ -73,7 +73,7 @@ Every sample must show:
 The normal complete endpoint-status word is `0x00000018`: ready state `0x8`
 plus timestamp-valid bit `0x10`.
 
-## 5. Exercise timing commands
+## Exercise timing commands
 
 Use the timing-master sequence approved for the stand. For each command,
 record:

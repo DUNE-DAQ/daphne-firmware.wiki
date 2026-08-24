@@ -12,7 +12,7 @@ TARGET=192.0.2.10
 QA="$KIT/qa"
 ```
 
-## 1. Network and services — READ ONLY
+## Check network and services — READ ONLY
 
 ```bash
 ping -c 3 "$TARGET"
@@ -39,7 +39,7 @@ systemctl is-active clockchip firmware endpoint hermes daphne
 
 Good result: FPGA state `operating` and all five services `active`.
 
-## 2. Read all exposed slow-control values — READ ONLY
+## Read all exposed slow-control values — READ ONLY
 
 The complete QA add-on has an offline wheelhouse. Set it up once on Cooper:
 
@@ -74,7 +74,7 @@ channel trims and offsets, all five AFE gain/bias settings, bias/current
 monitors, VBIAS control, and the exposed AFE registers. It creates a UTC
 evidence directory and does not change the board.
 
-## 3. Check Hermes without DUNE DAQ — READ ONLY
+## Check Hermes without DUNE DAQ — READ ONLY
 
 The complete QA add-on includes the standard-library client:
 

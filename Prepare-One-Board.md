@@ -2,7 +2,7 @@
 
 Use an isolated test stand and handle only one board at a time.
 
-## 1. Set the names once
+## Set the test variables
 
 Run this from the unpacked standalone/release kit on the Linux workstation:
 
@@ -16,7 +16,7 @@ QA="$KIT/qa"
 Replace `DAPHNE-NNN` and `192.0.2.10` with controlled inventory values. Do not
 copy another board's IP address or MAC address.
 
-## 2. Check the files — READ ONLY
+## Check the files — READ ONLY
 
 ```bash
 sha256sum -c KIT-SHA256SUMS
@@ -28,7 +28,7 @@ Good result: every line ends in `OK`.
 If a checksum fails, stop and copy the kit again. Do not flash or load a file
 whose checksum failed.
 
-## 3. Prepare the workstation — READ ONLY
+## Prepare the workstation — READ ONLY
 
 ```bash
 ip -brief address
@@ -58,7 +58,7 @@ Run the non-writing preflight:
 
 Good result: `PREFLIGHT PASSED`.
 
-## 4. Open the serial console — READ ONLY
+## Open the serial console — READ ONLY
 
 ```bash
 SERIAL=/dev/serial/by-id/usb-YOUR_DAPHNE_SERIAL_DEVICE
@@ -77,11 +77,11 @@ fuser -v "$SERIAL"
 Close an old terminal cleanly. Never kill a live flash or provisioning
 process.
 
-## 5. If the board is already booted
+## Continue with a booted board
 
 Do not reflash it. Go directly to the [read-only baseline](Read-Only-Baseline).
 
-## Blank-board path — DESTRUCTIVE
+## Optional: Prepare a blank board — DESTRUCTIVE
 
 Only use this for a blank board or an explicitly authorized recovery. QSPI and
 eMMC writes can erase the target.
