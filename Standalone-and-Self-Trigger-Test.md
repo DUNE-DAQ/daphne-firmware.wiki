@@ -61,8 +61,8 @@ python3 -m json.tool "$RUN/qa-summary.json"
 python3 -m json.tool "$RUN/configuration-readback.json"
 ```
 
-Good result: summary `PASS`, readback `pass: true`, and an empty `mismatches`
-list.
+Good result: summary status `"passed"`, readback `pass: true`, and an empty
+`mismatches` list.
 
 ## Capture waveforms and RMS — SENDS SOFTWARE TRIGGERS
 

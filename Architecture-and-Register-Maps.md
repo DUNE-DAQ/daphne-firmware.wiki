@@ -58,22 +58,50 @@ alone does not remove builder-driven dead time.
 
 ## PS-visible register windows
 
-The canonical detailed map is
-[Memory_Map.md](https://github.com/DUNE-DAQ/daphne-firmware/blob/main/Memory_Map.md).
-This table is the operator-level index:
+The two firmware modes do **not** have one interchangeable register map. In
+particular, `0xA0010000` means thresholds/counters in self-trigger firmware and
+stream-input selection in full-stream firmware. Confirm the loaded mode and
+commit before any write.
+
+Detailed source maps:
+
+- [self-trigger map](https://github.com/DUNE-DAQ/daphne-firmware/blob/release/self-trigger-2026.08.24/Memory_Map.md)
+- [full-stream map](https://github.com/marroyav/daphne-fullstream-firmware/blob/release/fullstream-2026.08.24/Memory_Map.md)
+
+### Windows shared by both modes
 
 | Base | Block | Used by these tests |
 |---|---|---|
 | `0x80000000` | AFE SPI/control | configuration and readback |
-| `0x84000000` | timing endpoint | local/timing-source, locks, endpoint state |
+| `0x84000000` | timing endpoint | clock source, locks, endpoint state |
 | `0x88000000` | frontend/alignment | alignment and spy-trigger control |
 | `0x8C000000` | DAC SPI | analog configuration |
 | `0x90000000` | spy buffers | waveform capture |
-| `0x94000000` | board control | fan, bias, mux, LEDs, version, enables |
-| `0x98000000` | trigger control | self-trigger settings/counters |
-| `0x9C000000` | PS I2C window | clock chip and board I2C devices |
+| `0x94000000` | board control | fan, bias, mux, LEDs, version |
+| `0x98000000` | Hermes/10G sender control | transport control; not the threshold bank |
+| `0x9C000000` | board I2C window | clock chip and board I2C devices |
 | `0xA0000000` | output buffer | record/transport observation |
-| `0xA0010000` | thresholds | per-channel self-trigger thresholds |
+
+### Self-trigger-only meanings
+
+| Address | Meaning |
+|---|---|
+| `0x94000020`–`0x94000048` | channel enables and self-trigger control fields |
+| `0xA0010000` onward | per-channel threshold, record, busy, and full counters |
+
+The live self-trigger diagnostic counters are 16 bits, presented as
+zero-extended 64-bit low/high register pairs. They wrap after 65,535. To clear
+all counters, write `1` to `0x94000038` bit 0, verify zero readback, then write
+`0` so counting resumes. Setting one threshold to `0x0FFFFFFF` disables that
+channel and clears its trigger, record, busy-drop, and full-drop counters; use
+`0x94000038` to clear its packet counter.
+
+### Full-stream-only meanings
+
+| Address | Meaning |
+|---|---|
+| `0x94000020`–`0x94000024` | readable legacy channel-enable registers; not consumed by the active full-stream datapath |
+| `0xA0010000` onward | input mux selection for the streaming outputs |
 
 The timing window used by the read-only checker is:
 

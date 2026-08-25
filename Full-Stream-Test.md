@@ -4,6 +4,12 @@ This is the acceptance sequence for the full-stream release candidate. Test
 one DAPHNE board at a time, with all four links from that board active
 together.
 
+**Current gate: `BLOCKED` — the exact Cooper implementation/package check has
+not run and there is no verified full-stream firmware ZIP yet.** Run the
+read-only baseline if useful, but do not load the source candidate. Continue
+this page only after the release directory contains `SHA256SUMS`, a firmware
+ZIP, and both release checkers pass.
+
 ## Before loading the image
 
 Record:
@@ -27,11 +33,12 @@ From the unpacked full-stream release directory:
 ./check-release.sh
 ```
 
-Then unpack the firmware ZIP and run its deeper checker:
+Then use the exact ZIP and directory printed in the release notes:
 
 ```bash
-unzip daphne-fullstream-firmware-245fee3.zip
-cd firmware-245fee3
+BUILD_SHA=REPLACE_WITH_RELEASE_SHA7
+unzip "daphne-fullstream-firmware-$BUILD_SHA.zip"
+cd "firmware-$BUILD_SHA"
 ./check-build-results.sh
 ```
 
@@ -73,8 +80,8 @@ PROFILE="$QA/source/cern-vst/pds-configs-vst/np02_daphne_fullstream.json"
   --dry-run
 ```
 
-Review every field, then remove `--dry-run`. Good result: configuration
-summary `PASS`, readback `pass: true`, and no mismatches.
+Review every field, then remove `--dry-run`. Good result: summary status
+`"passed"`, readback `pass: true`, and no mismatches.
 
 ## Start the four-link receiver
 

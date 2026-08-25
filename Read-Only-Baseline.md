@@ -6,10 +6,12 @@ send triggers.
 The examples assume:
 
 ```bash
-KIT=/path/to/unpacked/kit
+KIT=/path/to/unpacked/recovery-kit
+QA_ADDON=/path/to/unpacked/complete-qa-add-on
 ASSET=DAPHNE-NNN
 TARGET=192.0.2.10
-QA="$KIT/qa"
+QA="$QA_ADDON/qa"
+FIRMWARE_MODE=self-trigger
 ```
 
 ## Check network and services — READ ONLY
@@ -41,7 +43,9 @@ Good result: FPGA state `operating` and all five services `active`.
 
 ## Read all exposed slow-control values — READ ONLY
 
-The complete QA add-on has an offline wheelhouse. Set it up once on Cooper:
+The complete QA add-on is separate from the smaller recovery kit and has an
+offline wheelhouse. Point `QA` at its `qa` directory, then set it up once on
+Cooper:
 
 ```bash
 "$QA/bin/setup-python" --python /usr/bin/python3
@@ -49,9 +53,10 @@ The complete QA add-on has an offline wheelhouse. Set it up once on Cooper:
 QA_PYTHON=/usr/bin/python3
 ```
 
-If you have only the smaller recovery kit, use its minimal requirements:
+If you have only the smaller recovery kit, reset `QA` to its minimal client:
 
 ```bash
+QA="$KIT/qa"
 python3 -m venv "$QA/.venv"
 "$QA/.venv/bin/python" -m pip install \
   -r "$QA/requirements-minimal.txt"
@@ -66,13 +71,17 @@ Then read the board:
   --target "$TARGET" \
   --port 40001 \
   --channels 0-39 \
+  --firmware-mode "$FIRMWARE_MODE" \
   --python "$QA_PYTHON"
 ```
 
-This reads connectivity/test registers, monitors, trigger counters, all 40
-channel trims and offsets, all five AFE gain/bias settings, bias/current
-monitors, VBIAS control, and the exposed AFE registers. It creates a UTC
-evidence directory and does not change the board.
+Set `FIRMWARE_MODE` to the image that is actually loaded. Self-trigger mode
+reads the threshold/counter bank. Full-stream mode skips that request because
+the same addresses select stream inputs. The remaining readback covers
+connectivity/test registers, monitors, all 40 channel trims and offsets, all
+five AFE gain/bias settings, bias/current monitors, VBIAS control, and the
+exposed AFE registers. It creates a UTC evidence directory and does not change
+the board.
 
 ## Check Hermes without DUNE DAQ — READ ONLY
 

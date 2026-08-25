@@ -5,8 +5,12 @@ These checks are for firmware developers. They do not replace board tests.
 ## Self-trigger: fast vendor-neutral checks
 
 ```bash
+./scripts/fusesoc/refresh_cores.sh
+git diff --exit-code -- daphne-ip.core daphne-ip-export.core
+python3 scripts/check_documentation.py
+python3 scripts/check_register_map.py
 ./scripts/fusesoc/run_logic_test.sh --suite all-local
-./scripts/formal/run_formal.sh
+./scripts/formal/run_formal.sh --suite all-local
 ```
 
 Good result: every smoke target and every formal proof/cover job reports
@@ -15,6 +19,10 @@ Good result: every smoke target and every formal proof/cover job reports
 ## Full-stream: fast vendor-neutral checks
 
 ```bash
+./scripts/fusesoc/refresh_cores.sh
+git diff --exit-code -- cores/generated/daphne-fullstream-ip.core
+python3 scripts/check_documentation.py
+python3 scripts/check_register_map.py
 ./scripts/fusesoc/run_logic_test.sh
 ./scripts/formal/run_formal.sh
 ```
@@ -37,20 +45,17 @@ export DAPHNE_MAX_THREADS=8
 export DAPHNE_OUTPUT_DIR="$PWD/xilinx/output-$BUILD_SHA"
 
 ./scripts/fusesoc/refresh_cores.sh
+python3 scripts/check_documentation.py
+python3 scripts/check_register_map.py
 ./scripts/fusesoc/preflight_vivado_build.sh
 ./scripts/fusesoc/build_platform.sh
-```
-
-For full-stream, finish with:
-
-```bash
-./scripts/fusesoc/package_fullstream_overlay.sh \
-  "$DAPHNE_OUTPUT_DIR" "$BUILD_SHA"
 ./scripts/fusesoc/check_build_outputs.sh \
   "$DAPHNE_OUTPUT_DIR" "$BUILD_SHA"
 ```
 
-For self-trigger, follow the current `docs/build-manual.md` packaging section.
+Both Linux build flows package their overlay automatically. Run the mode's
+packaging script separately only to recover when Vivado completed but overlay
+packaging did not.
 
 The release checker must confirm timing closure, no error-level DRC findings,
 no bus-skew violation, zero routing errors, valid archives, and expected
